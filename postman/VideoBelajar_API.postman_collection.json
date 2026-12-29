@@ -1,0 +1,796 @@
+{
+  "info": {
+    "name": "VideoBelajar REST API (Mission Intermediate BE 2A)",
+    "description": "Koleksi pengujian endpoint REST API VideoBelajar (Edu Course) menggunakan Node.js, Express.js, dan MySQL (DML SQL).\n\nUrutan uji yang disarankan per folder:\n1. Health & Info\n2. GET (All / Filter / By ID)\n3. POST (otomatis menyimpan ID baru ke variable koleksi)\n4. PATCH / PUT\n5. DELETE (membersihkan data uji kembali seperti semula)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "courseId", "value": "1", "type": "string" },
+    { "key": "categoryId", "value": "1", "type": "string" },
+    { "key": "tutorId", "value": "1", "type": "string" },
+    { "key": "userId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01. Health & Info",
+      "item": [
+        {
+          "name": "GET Server Info",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "GET Health Check (MySQL)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Database is connected', function () {",
+                  "  pm.expect(json.database).to.eql('connected');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Courses (/course)",
+      "item": [
+        {
+          "name": "GET All Courses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Response status is success and data is array', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/course",
+              "host": ["{{baseUrl}}"],
+              "path": ["course"]
+            }
+          }
+        },
+        {
+          "name": "GET Courses (Filter & Search)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/course?category_id=5&search=UX",
+              "host": ["{{baseUrl}}"],
+              "path": ["course"],
+              "query": [
+                { "key": "category_id", "value": "5" },
+                { "key": "search", "value": "UX" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Course By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "  pm.expect(json.data).to.be.an('object');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/course/{{courseId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["course", "{{courseId}}"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Course",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Course created and courseId saved', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "  pm.expect(json.data.id).to.be.a('number');",
+                  "  pm.collectionVariables.set('courseId', String(json.data.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 1,\n  \"tutor_id\": 3,\n  \"title\": \"Full Stack Node.js & MySQL REST API Bootcamp\",\n  \"subtitle\": \"Bangun REST API modern dengan Express dan MySQL dari nol.\",\n  \"description\": \"Kelas praktik membuat backend REST API menggunakan Node.js, Express.js, query DML SQL, validasi input, dan pengujian Postman.\",\n  \"thumbnail_url\": \"/assets/thumbnails/course-nodejs.jpg\",\n  \"price\": 450000,\n  \"discount_price\": 300000,\n  \"discount_percent\": 33,\n  \"total_duration_minutes\": 240,\n  \"status\": \"published\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/course",
+              "host": ["{{baseUrl}}"],
+              "path": ["course"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Course (Partial)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Price updated successfully', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "  pm.expect(Number(json.data.price)).to.eql(400000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 400000,\n  \"discount_price\": 275000,\n  \"discount_percent\": 31\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/course/{{courseId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["course", "{{courseId}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT Update Course (Full)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 1,\n  \"tutor_id\": 3,\n  \"title\": \"Full Stack Node.js & MySQL REST API Edisi Terbaru\",\n  \"subtitle\": \"Materi diperbarui dengan praktik Postman Collection.\",\n  \"description\": \"Kelas lengkap membangun REST API dengan Express.js, parameterized DML SQL, error handling terpusat, dan pengujian Postman.\",\n  \"thumbnail_url\": \"/assets/thumbnails/course-nodejs-v2.jpg\",\n  \"price\": 420000,\n  \"discount_price\": 290000,\n  \"discount_percent\": 31,\n  \"language\": \"Bahasa Indonesia\",\n  \"total_duration_minutes\": 300,\n  \"has_certificate\": 1,\n  \"has_pretest\": 1,\n  \"has_final_exam\": 1,\n  \"status\": \"published\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/course/{{courseId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["course", "{{courseId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Course By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/course/{{courseId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["course", "{{courseId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Categories (/categories)",
+      "item": [
+        {
+          "name": "GET All Categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            }
+          }
+        },
+        {
+          "name": "GET Category By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "{{categoryId}}"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Category created and categoryId saved', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "  pm.collectionVariables.set('categoryId', String(json.data.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Data Science\",\n  \"description\": \"Kursus analisis data, machine learning, dan visualisasi data.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Kursus Python, SQL, statistik, dan machine learning.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "{{categoryId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Category By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "{{categoryId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Tutors (/tutors)",
+      "item": [
+        {
+          "name": "GET All Tutors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tutors",
+              "host": ["{{baseUrl}}"],
+              "path": ["tutors"]
+            }
+          }
+        },
+        {
+          "name": "GET Tutor By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tutors/{{tutorId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tutors", "{{tutorId}}"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Tutor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Tutor created and tutorId saved', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "  pm.collectionVariables.set('tutorId', String(json.data.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Rina Wijaya\",\n  \"job_title\": \"Senior Backend Engineer\",\n  \"company\": \"Traveloka\",\n  \"bio\": \"Berpengalaman lebih dari 6 tahun membangun layanan REST API dan microservices.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tutors",
+              "host": ["{{baseUrl}}"],
+              "path": ["tutors"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Tutor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"job_title\": \"Staff Backend Engineer\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tutors/{{tutorId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tutors", "{{tutorId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Tutor By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tutors/{{tutorId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tutors", "{{tutorId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Users (/users)",
+      "item": [
+        {
+          "name": "GET All Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Response status is success and password_hash is hidden', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "  if (json.data.length > 0) {",
+                  "    pm.expect(json.data[0].password_hash).to.be.undefined;",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "GET User By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            }
+          }
+        },
+        {
+          "name": "POST Create User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('User created and userId saved', function () {",
+                  "  pm.expect(json.status).to.eql('success');",
+                  "  pm.expect(json.data.password_hash).to.be.undefined;",
+                  "  pm.collectionVariables.set('userId', String(json.data.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Dimas Pratama\",\n  \"email\": \"dimas.pratama@example.com\",\n  \"phone_country_code\": \"+62\",\n  \"phone_number\": \"81555550099\",\n  \"gender\": \"male\",\n  \"role\": \"student\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Dimas Pratama Updated\",\n  \"is_verified\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE User By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response status is success', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('success');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

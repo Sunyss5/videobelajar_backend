@@ -50,6 +50,7 @@ function errorHandler(err, req, res, next) {
     case "WARN_DATA_TRUNCATED":
     case "ER_CHECK_CONSTRAINT_VIOLATED":
     case "ER_DATA_TOO_LONG":
+    case "ER_WARN_DATA_OUT_OF_RANGE":
       return res.status(400).json({
         status: "fail",
         message: "Nilai input tidak sesuai dengan tipe data atau batasan kolom database.",
