@@ -1,6 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const { testConnection } = require("./config/database");
+const routes = require("./routes");
+const { notFoundHandler, errorHandler } = require("./middlewares/errorHandler");
 
 // app.js dipisah dari server.js agar konfigurasi Express (middleware & route)
 // mudah dibaca, dirawat, dan diuji tanpa langsung membuka port jaringan.
@@ -43,5 +45,12 @@ app.get("/health", async (req, res) => {
     });
   }
 });
+
+// Daftarkan seluruh route modular REST API (mis. /course).
+app.use(routes);
+
+// Middleware penanganan 404 & error terpusat WAJIB diletakkan paling bawah.
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 module.exports = app;
