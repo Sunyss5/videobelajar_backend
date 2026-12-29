@@ -24,7 +24,10 @@ app.get("/", (req, res) => {
     version: "1.0.0",
     endpoints: {
       health: "/health",
-      courses: "/course"
+      courses: "/course",
+      categories: "/categories",
+      tutors: "/tutors",
+      users: "/users"
     }
   });
 });
